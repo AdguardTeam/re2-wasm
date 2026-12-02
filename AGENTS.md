@@ -33,7 +33,7 @@ bounded memory usage.
 | ------------------------ | -------------------------------------------------------------------------------------------- |
 | **Language/Version**     | TypeScript 4.1, C++ (RE2 library), compiled via Emscripten                                   |
 | **Primary Dependencies** | Google RE2 (vendored in `deps/re2/`), Emscripten (build-time)                                |
-| **Runtime**              | Node.js ≥ 10 (WASM), browser (Declarative Net Request contexts)                              |
+| **Runtime**              | Node.js (WASM), browser (Declarative Net Request contexts)                                   |
 | **Testing**              | heya-unit framework (`third_party/node-re2/tests/tests.js`)                                  |
 | **Linting/Formatting**   | gts (Google TypeScript Style) with ESLint + Prettier; markdownlint for Markdown files        |
 | **Target Platform**      | Node.js and browser environments with WASM support                                           |

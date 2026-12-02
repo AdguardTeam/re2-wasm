@@ -1,4 +1,6 @@
 FROM emscripten/emsdk:3.1.61 AS base
+# Use a fixed Node.js at the path used by PATH and .emscripten (CVE-2026-111497).
+COPY --from=node:22.23.5-bookworm-slim /usr/local/bin/node /emsdk/node/18.20.3_64bit/bin/node
 SHELL ["/bin/bash", "-lc"]
 
 WORKDIR /re2-wasm

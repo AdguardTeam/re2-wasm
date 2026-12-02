@@ -45,8 +45,8 @@ assertions. See [Differences from RegExp](#differences-from-regexp) for details.
 npm install @adguard/re2-wasm
 ```
 
-Requires Node.js ≥ 10 or a browser with WASM support. The package has zero runtime dependencies — all functionality
-comes from the compiled WASM module.
+Requires Node.js `^22.23.5 || ^24.22.1 || >=26.12.1` or a browser with WASM support. The package has zero runtime
+dependencies — all functionality comes from the compiled WASM module.
 
 ## Quick Start
 
