@@ -423,12 +423,18 @@ export class RE2 {
     const copy = new RE2(this);
     copy.lastIndex = this.lastIndex;
 
-    for (;;) {
-      const match = copy.exec(input);
-      if (match === null) {
-        break;
+    // The caller never sees the copy, so it is freed here. `finally` also runs
+    // when the caller stops iterating before the last match.
+    try {
+      for (;;) {
+        const match = copy.exec(input);
+        if (match === null) {
+          break;
+        }
+        yield match;
       }
-      yield match;
+    } finally {
+      copy.delete();
     }
   }
 

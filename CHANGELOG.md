@@ -26,6 +26,8 @@ The format is based on [Keep a Changelog], and this project adheres to [Semantic
 
 - Fixed the `RE2` constructor leaving its temporary objects in WASM memory, and the whole instance when the pattern is
   rejected.
+- Fixed `String.prototype.matchAll()` with an `RE2` argument leaving a copy of the instance in WASM memory on every
+  call.
 
 ### Security
 

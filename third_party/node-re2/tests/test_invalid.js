@@ -59,5 +59,16 @@ unit.add(module, [
 			eval(t.TEST("e.message.endsWith('invalid perl operator: (?!')"));
 		}
 		t.test(threw);
+
+		// Duplicate capture group names
+		threw = false;
+		try {
+			new RE2("(?<a>x)(?<a>y)", "u");
+		} catch (e) {
+			threw = true;
+			eval(t.TEST("e instanceof SyntaxError"));
+			eval(t.TEST("e.message.endsWith('Duplicate capture group name')"));
+		}
+		t.test(threw);
 	},
 ]);
