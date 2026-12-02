@@ -17,5 +17,6 @@ require("./test_symbols");
 require("./test_prototype");
 require("./test_groups");
 require("./test_matchAll");
+require("./test_delete");
 
 unit.run();

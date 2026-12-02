@@ -11,6 +11,8 @@ The format is based on [Keep a Changelog], and this project adheres to [Semantic
 
 ### Added
 
+- Added the `delete()` method to `RE2` that frees the WASM memory held by an instance.
+
 ### Changed
 
 - Changed the supported Node.js range in engines.node to ^22.23.5 || ^24.22.1 || >=26.12.1 so that supported
@@ -21,6 +23,9 @@ The format is based on [Keep a Changelog], and this project adheres to [Semantic
 ### Removed
 
 ### Fixed
+
+- Fixed the `RE2` constructor leaving its temporary objects in WASM memory, and the whole instance when the pattern is
+  rejected.
 
 ### Security
 

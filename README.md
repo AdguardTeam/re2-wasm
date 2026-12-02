@@ -112,6 +112,7 @@ new RE2(pattern: string | RegExp | RE2, flags?: string, maxMem?: number)
 | `search(str: string): number`                                 | Searches for a match. Equivalent to `String.prototype.search`.                |
 | `replace(str: string, replacer: string \| function): string`  | Replaces matches. Equivalent to `String.prototype.replace`.                   |
 | `split(str: string, limit?: number): (string \| undefined)[]` | Splits the string. Equivalent to `String.prototype.split`.                    |
+| `delete(): void`                                              | Frees the WASM memory of the instance, which cannot be used afterwards.        |
 
 The `RE2` class also supports well-known symbols, so `String` methods work directly:
 
@@ -144,6 +145,15 @@ try {
 } catch (e) {
   console.log('Pattern exceeded memory limit');
 }
+```
+
+### Freeing an instance
+
+```js
+// WASM memory is not garbage collected, so free an instance when it is no longer needed
+const re = new RE2('^https?://', 'u');
+const isSupported = re.test('https://example.org/');
+re.delete();
 ```
 
 ### Named capture groups

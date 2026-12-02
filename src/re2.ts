@@ -219,23 +219,49 @@ export class RE2 {
       maxMem ?? 0
     );
     if (!this.wrapper.ok()) {
+      const error = this.wrapper.error();
+      // A failed constructor returns no instance to call `delete()` on.
+      this.wrapper.delete();
       throw new SyntaxError(
-        `Invalid regular expression: /${pattern}/${flags}: ${this.wrapper.error()}`
+        `Invalid regular expression: /${pattern}/${flags}: ${error}`
       );
     }
-    // Verify that all named groups have unique names
+    // Verify that all named groups have unique names.
+    // The map and the vector live in WASM memory, which is not garbage
+    // collected, so they are freed as soon as they are read.
     const groupNames = this.wrapper.capturingGroupNames();
     const groupNumbers = groupNames.keys();
-    for (let i = 0; i < groupNumbers.size(); i++) {
-      const num = groupNumbers.get(i);
-      const name = groupNames.get(num);
-      if (name in this.namedGroups) {
-        throw new SyntaxError(
-          `Invalid regular expression: /${pattern}/${flags}: Duplicate capture group name`
-        );
+    try {
+      for (let i = 0; i < groupNumbers.size(); i++) {
+        const num = groupNumbers.get(i);
+        const name = groupNames.get(num);
+        if (name in this.namedGroups) {
+          throw new SyntaxError(
+            `Invalid regular expression: /${pattern}/${flags}: Duplicate capture group name`
+          );
+        }
+        this.groupNames[num] = name;
+        this.namedGroups[name] = num;
       }
-      this.groupNames[num] = name;
-      this.namedGroups[name] = num;
+    } catch (e) {
+      this.wrapper.delete();
+      throw e;
+    } finally {
+      groupNumbers.delete();
+      groupNames.delete();
+    }
+  }
+
+  /**
+   * Frees the WASM memory held by this instance. The instance cannot be used
+   * afterwards. Calling it again does nothing.
+   *
+   * WASM memory is not garbage collected: an instance that is not freed keeps
+   * its compiled regular expression until the process exits.
+   */
+  delete(): void {
+    if (!this.wrapper.isDeleted()) {
+      this.wrapper.delete();
     }
   }
 

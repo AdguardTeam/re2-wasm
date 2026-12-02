@@ -170,7 +170,7 @@ This command:
 
 The test suite lives in `third_party/node-re2/tests/` and covers:
 exec, match, matchAll, search, replace, split, test, groups, source, toString,
-prototype, symbols, general, and invalid input validation.
+prototype, symbols, general, invalid input validation, and freeing instances.
 
 Key test file: `test_invalid.js` — verifies memory limits, backreference
 rejection, and lookahead assertion rejection.
