@@ -13,6 +13,9 @@ The format is based on [Keep a Changelog], and this project adheres to [Semantic
 
 ### Changed
 
+- Changed the supported Node.js range in engines.node to ^22.23.5 || ^24.22.1 || >=26.12.1 so that supported
+  runtimes include the fix for CVE-2026-111497 (Brotli out-of-bounds write).
+
 ### Deprecated
 
 ### Removed

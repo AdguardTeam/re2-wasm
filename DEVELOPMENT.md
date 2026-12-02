@@ -40,7 +40,7 @@
 
 | Tool              | Version                         | Purpose                                  |
 | ----------------- | ------------------------------- | ---------------------------------------- |
-| Node.js           | ≥ 10                            | Runtime for compiled JS/WASM             |
+| Node.js           | ^22.23.5, ^24.22.1, >=26.12.1   | Runtime for compiled JS/WASM             |
 | npm               | ≥ 6 (bundled with Node.js)      | Package manager                          |
 | Git               | ≥ 2                             | Version control                          |
 | Emscripten (emcc) | latest (`emsdk install latest`) | Compile C++ to WASM                      |
