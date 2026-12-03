@@ -112,6 +112,7 @@ new RE2(pattern: string | RegExp | RE2, flags?: string, maxMem?: number)
 | `search(str: string): number`                                 | Searches for a match. Equivalent to `String.prototype.search`.                |
 | `replace(str: string, replacer: string \| function): string`  | Replaces matches. Equivalent to `String.prototype.replace`.                   |
 | `split(str: string, limit?: number): (string \| undefined)[]` | Splits the string. Equivalent to `String.prototype.split`.                    |
+| `delete(): void`                                              | Frees the WASM memory of the instance, which cannot be used afterwards.        |
 
 The `RE2` class also supports well-known symbols, so `String` methods work directly:
 
@@ -144,6 +145,15 @@ try {
 } catch (e) {
   console.log('Pattern exceeded memory limit');
 }
+```
+
+### Freeing an instance
+
+```js
+// WASM memory is not garbage collected, so free an instance when it is no longer needed
+const re = new RE2('^https?://', 'u');
+const isSupported = re.test('https://example.org/');
+re.delete();
 ```
 
 ### Named capture groups
@@ -210,6 +220,13 @@ new RE2('\\w+', 'u');      // OK
 
 The `maxMem` constructor parameter (an AdGuard extension) restricts how much memory the regex engine can allocate
 during matching. If the limit is exceeded, the engine throws an error. Pass `0` (the default) for no limit.
+
+### Instances are freed manually
+
+An `RE2` instance keeps its compiled regular expression in WASM memory. This memory has a fixed size of about 16 MB
+and is not garbage collected, so an instance occupies it until `delete()` is called or the process exits. A process
+that creates many instances must free each one, otherwise the constructor starts to fail when the memory is full
+(see the [example](#freeing-an-instance) above). A `RegExp` object needs no such call.
 
 ### Dot behavior
 

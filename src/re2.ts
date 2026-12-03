@@ -162,8 +162,10 @@ export class RE2 {
   private pattern = '(?:)';
   private wrapper: WrappedRE2;
 
-  private groupNames: {[group: number]: string} = {};
-  private namedGroups: {[name: string]: number} = {};
+  // Group names come from the pattern. The maps have no prototype, so that a
+  // group called `constructor` or `toString` is not taken for an existing one.
+  private groupNames: {[group: number]: string} = Object.create(null);
+  private namedGroups: {[name: string]: number} = Object.create(null);
 
   constructor(pattern: string | RegExp | RE2, flags?: string, maxMem?: number) {
     if (typeof pattern !== 'string') {
@@ -219,23 +221,49 @@ export class RE2 {
       maxMem ?? 0
     );
     if (!this.wrapper.ok()) {
+      const error = this.wrapper.error();
+      // A failed constructor returns no instance to call `delete()` on.
+      this.wrapper.delete();
       throw new SyntaxError(
-        `Invalid regular expression: /${pattern}/${flags}: ${this.wrapper.error()}`
+        `Invalid regular expression: /${pattern}/${flags}: ${error}`
       );
     }
-    // Verify that all named groups have unique names
+    // Verify that all named groups have unique names.
+    // The map and the vector live in WASM memory, which is not garbage
+    // collected, so they are freed as soon as they are read.
     const groupNames = this.wrapper.capturingGroupNames();
     const groupNumbers = groupNames.keys();
-    for (let i = 0; i < groupNumbers.size(); i++) {
-      const num = groupNumbers.get(i);
-      const name = groupNames.get(num);
-      if (name in this.namedGroups) {
-        throw new SyntaxError(
-          `Invalid regular expression: /${pattern}/${flags}: Duplicate capture group name`
-        );
+    try {
+      for (let i = 0; i < groupNumbers.size(); i++) {
+        const num = groupNumbers.get(i);
+        const name = groupNames.get(num);
+        if (name in this.namedGroups) {
+          throw new SyntaxError(
+            `Invalid regular expression: /${pattern}/${flags}: Duplicate capture group name`
+          );
+        }
+        this.groupNames[num] = name;
+        this.namedGroups[name] = num;
       }
-      this.groupNames[num] = name;
-      this.namedGroups[name] = num;
+    } catch (e) {
+      this.wrapper.delete();
+      throw e;
+    } finally {
+      groupNumbers.delete();
+      groupNames.delete();
+    }
+  }
+
+  /**
+   * Frees the WASM memory held by this instance. The instance cannot be used
+   * afterwards. Calling it again does nothing.
+   *
+   * WASM memory is not garbage collected: an instance that is not freed keeps
+   * its compiled regular expression until the process exits.
+   */
+  delete(): void {
+    if (!this.wrapper.isDeleted()) {
+      this.wrapper.delete();
     }
   }
 
@@ -397,12 +425,18 @@ export class RE2 {
     const copy = new RE2(this);
     copy.lastIndex = this.lastIndex;
 
-    for (;;) {
-      const match = copy.exec(input);
-      if (match === null) {
-        break;
+    // The caller never sees the copy, so it is freed here. `finally` also runs
+    // when the caller stops iterating before the last match.
+    try {
+      for (;;) {
+        const match = copy.exec(input);
+        if (match === null) {
+          break;
+        }
+        yield match;
       }
-      yield match;
+    } finally {
+      copy.delete();
     }
   }
 

@@ -19,17 +19,26 @@ interface InternalMatchResult {
   groups: (string | undefined)[];
 }
 
-interface CppVector<V> {
+/**
+ * An object that lives in WASM memory. It is not garbage collected and must
+ * be freed with `delete()`.
+ */
+interface CppObject {
+  delete(): void;
+  isDeleted(): boolean;
+}
+
+interface CppVector<V> extends CppObject {
   get(index: number): V;
   size(): number;
 }
 
-interface CppMap<K, V> {
+interface CppMap<K, V> extends CppObject {
   keys(): CppVector<K>;
   get(index: K): V;
 }
 
-export interface WrappedRE2Interface {
+export interface WrappedRE2Interface extends CppObject {
   ok(): boolean;
   error(): string;
   pattern(): string;
@@ -48,4 +57,6 @@ export class WrappedRE2 implements WrappedRE2Interface {
   pattern(): string;
   match(input: string, start: number, getCapturingGroups: boolean): InternalMatchResult;
   capturingGroupNames(): CppMap<number, string>;
+  delete(): void;
+  isDeleted(): boolean;
 }

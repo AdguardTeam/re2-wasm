@@ -170,10 +170,14 @@ This command:
 
 The test suite lives in `third_party/node-re2/tests/` and covers:
 exec, match, matchAll, search, replace, split, test, groups, source, toString,
-prototype, symbols, general, and invalid input validation.
+prototype, symbols, general, invalid input validation, and freeing instances.
 
-Key test file: `test_invalid.js` — verifies memory limits, backreference
-rejection, and lookahead assertion rejection.
+Key test files:
+
+- `test_invalid.js` — verifies memory limits and the rejection of
+  backreferences, lookahead assertions, and duplicate group names.
+- `test_delete.js` — verifies that instances and their temporary objects are
+  freed, by creating more of them than fit into WASM memory.
 
 ### Pull Request Process
 
