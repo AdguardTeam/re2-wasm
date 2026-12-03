@@ -227,6 +227,12 @@ per-layer file mapping, see
   class fields (`_global`, `_ignoreCase`).
 - **Imports**: ES module imports (`import { WrappedRE2 } from '../wasm/re2'`).
   Test files use CommonJS `require`.
+- **WASM object lifetime**: Objects created by the WASM module (`WrappedRE2`,
+  the map and the vector returned by `capturingGroupNames()`) are not garbage
+  collected. You MUST call `delete()` on each of them on every path, including
+  the paths that throw: free a temporary object in `finally`, and free an `RE2`
+  instance the caller never receives (a rejected constructor, the copy made in
+  `[Symbol.matchAll]`) before leaving the method.
 
 ### Testing
 
@@ -243,7 +249,10 @@ per-layer file mapping, see
   via `npm test`, which compiles first then runs tests then lints.
 - **Coverage**: No coverage tooling is currently configured.
 - **The `test_invalid.js`** test verifies that memory limits, backreferences,
-  and lookahead assertions are properly rejected.
+  lookahead assertions, and duplicate group names are properly rejected.
+- **The `test_delete.js`** test creates more objects than fit into WASM memory,
+  so each case fails when its object is not freed. You MUST add a case there
+  for every new place that frees a WASM object.
 
 ### Dependency Management
 

@@ -221,6 +221,13 @@ new RE2('\\w+', 'u');      // OK
 The `maxMem` constructor parameter (an AdGuard extension) restricts how much memory the regex engine can allocate
 during matching. If the limit is exceeded, the engine throws an error. Pass `0` (the default) for no limit.
 
+### Instances are freed manually
+
+An `RE2` instance keeps its compiled regular expression in WASM memory. This memory has a fixed size of about 16 MB
+and is not garbage collected, so an instance occupies it until `delete()` is called or the process exits. A process
+that creates many instances must free each one, otherwise the constructor starts to fail when the memory is full
+(see the [example](#freeing-an-instance) above). A `RegExp` object needs no such call.
+
 ### Dot behavior
 
 In RE2, `.` matches any character including `\\n`, regardless of whether the `m` or `s` flags are set. This is

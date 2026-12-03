@@ -28,6 +28,8 @@ The format is based on [Keep a Changelog], and this project adheres to [Semantic
   rejected.
 - Fixed `String.prototype.matchAll()` with an `RE2` argument leaving a copy of the instance in WASM memory on every
   call.
+- Fixed the `RE2` constructor rejecting a named group whose name is a member of `Object.prototype`, for example
+  `(?<constructor>x)`.
 
 ### Security
 

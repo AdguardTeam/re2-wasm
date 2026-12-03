@@ -94,5 +94,44 @@ unit.add(module, [
 		} catch(e) {
 			eval(t.TEST("e instanceof SyntaxError"));
 		}
+	},
+	function test_groupsNamedLikeObjectMembers(t) {
+		"use strict";
+
+		var result = (new RE2('(?<constructor>\\d)', 'u')).exec('k9');
+		eval(t.TEST("result.groups.constructor === '9'"));
+
+		result = (new RE2('(?<toString>\\d)', 'u')).exec('k9');
+		eval(t.TEST("result.groups.toString === '9'"));
+
+		result = (new RE2('(?<hasOwnProperty>\\d)(?<valueOf>\\w)', 'u')).exec('k9z');
+		eval(t.TEST("result.groups.hasOwnProperty === '9'"));
+		eval(t.TEST("result.groups.valueOf === 'z'"));
+
+		eval(t.TEST("(new RE2('(?<constructor>\\\\d)', 'u')).replace('k9', '[$<constructor>]') === 'k[9]'"));
+		// A name that is not a group is replaced with nothing, as in RegExp.
+		eval(t.TEST("(new RE2('(?<a>\\\\d)', 'u')).replace('k9', '[$<toString>]') === 'k[]'"));
+
+		result = (new RE2('(?<__proto__>\\d)', 'u')).exec('k9');
+		eval(t.TEST("result[1] === '9'"));
+	},
+	function test_groupsNamedLikeObjectMembersDuplicates(t) {
+		"use strict";
+
+		try {
+			new RE2('(?<constructor>.)(?<constructor>.)', 'u');
+			t.test(false); // shouldn'be here
+		} catch(e) {
+			eval(t.TEST("e instanceof SyntaxError"));
+			eval(t.TEST("e.message.endsWith('Duplicate capture group name')"));
+		}
+
+		try {
+			new RE2('(?<__proto__>.)(?<__proto__>.)', 'u');
+			t.test(false); // shouldn'be here
+		} catch(e) {
+			eval(t.TEST("e instanceof SyntaxError"));
+			eval(t.TEST("e.message.endsWith('Duplicate capture group name')"));
+		}
 	}
 ]);

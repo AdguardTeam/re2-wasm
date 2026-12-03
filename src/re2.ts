@@ -162,8 +162,10 @@ export class RE2 {
   private pattern = '(?:)';
   private wrapper: WrappedRE2;
 
-  private groupNames: {[group: number]: string} = {};
-  private namedGroups: {[name: string]: number} = {};
+  // Group names come from the pattern. The maps have no prototype, so that a
+  // group called `constructor` or `toString` is not taken for an existing one.
+  private groupNames: {[group: number]: string} = Object.create(null);
+  private namedGroups: {[name: string]: number} = Object.create(null);
 
   constructor(pattern: string | RegExp | RE2, flags?: string, maxMem?: number) {
     if (typeof pattern !== 'string') {
