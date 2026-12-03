@@ -11,16 +11,26 @@ The format is based on [Keep a Changelog], and this project adheres to [Semantic
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [1.3.0] - 2026-12-03
+
+### Added
+
 - Added the `delete()` method to `RE2` that frees the WASM memory held by an instance.
 
 ### Changed
 
 - Changed the supported Node.js range in engines.node to ^22.23.5 || ^24.22.1 || >=26.12.1 so that supported
   runtimes include the fix for CVE-2026-111497 (Brotli out-of-bounds write).
-
-### Deprecated
-
-### Removed
 
 ### Fixed
 
@@ -31,12 +41,11 @@ The format is based on [Keep a Changelog], and this project adheres to [Semantic
 - Fixed the `RE2` constructor rejecting a named group whose name is a member of `Object.prototype`, for example
   `(?<constructor>x)`.
 
-### Security
-
 ## [1.2.1] - 2026-07-10
 
 
-[Unreleased]: https://github.com/AdguardTeam/re2-wasm/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/AdguardTeam/re2-wasm/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/AdguardTeam/re2-wasm/compare/v1.2.1...v1.3.0
 
 [1.2.1]: https://github.com/AdguardTeam/re2-wasm/compare/v1.2.0...v1.2.1
 
