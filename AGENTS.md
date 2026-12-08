@@ -61,6 +61,7 @@ bounded memory usage.
 ├── .github/
 │   ├── workflows/         # GitHub Actions CI/CD pipelines
 │   │   ├── ci.yml             # Lint, test, build on PRs and pushes to main
+│   │   ├── cleanup-merged-branch.yml # Delete merged PR head branches (keep-list)
 │   │   ├── mirror.yml         # Mirror to the public AdguardTeam repository
 │   │   ├── prepare-release.yml  # Create the release PR via a shared action
 │   │   └── publish-release.yml  # Publish to npmjs.org, mirror, GitHub Release
